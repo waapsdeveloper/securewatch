@@ -9,7 +9,7 @@ Company admin:
 - Email: `companyadmin@email.com`
 - Password: `admin123$`
 
-## Setup
+## Local setup
 
 ```bash
 composer install
@@ -20,3 +20,30 @@ php artisan key:generate
 php artisan migrate --seed
 php artisan serve
 ```
+
+## Hostinger
+
+The clone sits next to the site web root:
+
+```
+securewatch.guardwatch.pro/
+├── public_html/
+└── securewatch/
+```
+
+Create the MySQL database in hPanel, then from the clone:
+
+```bash
+chmod +x scripts/setup.sh scripts/deploy-to-public-html.sh
+./scripts/setup.sh
+```
+
+The first run writes `.env` when it is missing. Set `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`, then run `./scripts/setup.sh` again. It migrates, seeds the company admin, builds the frontend, and publishes `public/` into `public_html` with `index.php` pointed at `../securewatch`.
+
+Later deploys:
+
+```bash
+./scripts/deploy-to-public-html.sh
+```
+
+That pulls, migrates, and publishes `public_html` again. It does not seed.
