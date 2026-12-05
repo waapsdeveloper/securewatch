@@ -38,7 +38,7 @@ chmod +x scripts/setup.sh scripts/deploy-to-public-html.sh
 ./scripts/setup.sh
 ```
 
-The first run writes `.env` when it is missing. Set `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`, then run `./scripts/setup.sh` again. It migrates, seeds the company admin, builds the frontend, and publishes `public/` into `public_html` with `index.php` pointed at `../securewatch`.
+The first run writes `.env` when it is missing. Set `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`, then run `./scripts/setup.sh` again. It migrates, seeds the company admin, and publishes `public/` into `public_html`, including the committed `public/build` folder, with `index.php` pointed at `../securewatch`. Frontend assets are built locally and committed, so the server does not need Node.
 
 Later deploys:
 

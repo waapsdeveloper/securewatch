@@ -74,19 +74,12 @@ install_php_dependencies() {
     (cd "$APP_ROOT" && composer install --no-dev --optimize-autoloader --no-interaction)
 }
 
-build_assets() {
-    if [ -f "$APP_ROOT/public/build/manifest.json" ] && [ "${SKIP_NPM:-0}" = "1" ]; then
-        return
-    fi
-    if ! command -v npm >/dev/null 2>&1; then
-        if [ -f "$APP_ROOT/public/build/manifest.json" ]; then
-            echo "npm was not found. Using the build already in public/build."
-            return
-        fi
-        echo "npm was not found, and public/build is missing. Install Node or build assets before deploying."
+require_committed_build() {
+    if [ ! -f "$APP_ROOT/public/build/manifest.json" ]; then
+        echo "public/build is missing. Run npm run build, commit public/build, and pull again."
         exit 1
     fi
-    (cd "$APP_ROOT" && npm ci && npm run build)
+    echo "Using committed frontend build in public/build."
 }
 
 prepare_storage() {
@@ -154,6 +147,28 @@ publish_public_html() {
             done
     fi
 
+    publish_vite_build
     write_front_controller
     link_storage
+}
+
+publish_vite_build() {
+    local source="$APP_ROOT/public/build"
+    local destination="$PUBLIC_HTML/build"
+
+    if [ ! -f "$source/manifest.json" ]; then
+        echo "public/build/manifest.json was not found. The Vite build must be in git before deploy."
+        exit 1
+    fi
+
+    rm -rf "$destination"
+    mkdir -p "$destination"
+
+    if command -v rsync >/dev/null 2>&1; then
+        rsync -a "$source/" "$destination/"
+    else
+        cp -a "$source/." "$destination/"
+    fi
+
+    echo "Copied public/build to $destination"
 }

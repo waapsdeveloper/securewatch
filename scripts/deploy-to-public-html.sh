@@ -22,8 +22,8 @@ if [ -d "$APP_ROOT/.git" ]; then
 fi
 
 require_database
+require_committed_build
 install_php_dependencies
-build_assets
 prepare_storage
 
 "$PHP_BIN" artisan migrate --force

@@ -27,9 +27,9 @@ echo "Web root: $PUBLIC_HTML"
 
 prepare_env
 require_database
+require_committed_build
 install_php_dependencies
 ensure_app_key
-build_assets
 prepare_storage
 
 "$PHP_BIN" artisan migrate --force
